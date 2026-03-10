@@ -35,7 +35,6 @@ require("mini.starter").setup()
 require("barbar").setup()
 require("gitsigns").setup()
 require("nvim-web-devicons").setup()
-require("lualine").setup()
 
 require("oil").setup({
   view_options = {
@@ -61,6 +60,7 @@ vim.keymap.set("n", "<leader>f", ":Pick files<CR>")
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
 vim.keymap.set("n", "<leader>e", ":Oil<CR>")
 vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float)
+vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]])
 
 -- LSP setup
 
@@ -173,4 +173,12 @@ vim.cmd("set listchars=tab:»·,space:·")
 vim.cmd("set list")
 vim.api.nvim_set_hl(0, "Whitespace", { fg = "#616E88" })
 vim.api.nvim_set_hl(0, "NonText", { fg = "#616E88" })
+
+require("lualine").setup({
+  options = {
+    theme = "nord",
+    component_separators = "",
+    section_separators = { right = "", left = "" },
+  },
+})
 
