@@ -30,21 +30,45 @@ vim.pack.add({
   { src = "https://github.com/hrsh7th/cmp-nvim-lsp" },
 })
 
-require("mini.pick").setup()
+require("mini.pick").setup({
+  window = {
+    config = function()
+      local height = math.floor(vim.o.lines * 0.6)
+      local width = math.floor(vim.o.columns * 0.6)
+
+      return {
+        anchor = "NW",
+        height = height,
+        width = width,
+        row = math.floor((vim.o.lines - height) / 2),
+        col = math.floor((vim.o.columns - width) / 2),
+        border = "rounded",
+      }
+    end,
+  },
+})
 require("mini.starter").setup()
 require("barbar").setup()
 require("gitsigns").setup()
 require("nvim-web-devicons").setup()
 
 require("oil").setup({
+  float = {
+    padding = 1,
+    max_width = math.floor(vim.o.columns * 0.6),
+    max_height = math.floor(vim.o.lines * 0.6),
+    border = "rounded",
+    anchor = "SW",
+  },
+  delete_to_trash = true,
+  default_file_explorer = true,
   view_options = {
     show_hidden = true,
-    columns = {
-      "icon",
-      "permissions",
-      "size",
-      "mtime",
-    },
+  },
+  columns = {
+    "icon",
+    "filename",
+    "size",
   },
 })
 
@@ -58,7 +82,8 @@ vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>")
 vim.keymap.set("n", "<C-x>", ":bdelete<CR>")
 vim.keymap.set("n", "<leader>f", ":Pick files<CR>")
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
-vim.keymap.set("n", "<leader>e", ":Oil<CR>")
+vim.keymap.set("n", "<leader>g", ":Pick grep<CR>")
+vim.keymap.set("n", "<leader>e", require("oil").open_float)
 vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float)
 vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]])
 
@@ -72,13 +97,14 @@ local function on_attach(client, bufnr)
   end
 
   map("gd", vim.lsp.buf.definition)
+  map("gi", vim.lsp.buf.implementation)
   map("K", vim.lsp.buf.hover)
   map("<leader>lf", vim.lsp.buf.format)
   map("<leader>ca", vim.lsp.buf.code_action)
   map("<leader>rn", vim.lsp.buf.rename)
-  if client and client.server_capabilities.inlayHintProvider then
-    vim.lsp.inlay_hint.enable(true)
-  end
+  -- if client and client.server_capabilities.inlayHintProvider then
+  --   vim.lsp.inlay_hint.enable(true)
+  -- end
 end
 
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
@@ -105,14 +131,28 @@ vim.lsp.config("clangd", {
   capabilities = capabilities,
 })
 
-vim.lsp.config("pyright", {
-  cmd = { "pyright-langserver", "--stdio" },
+-- vim.lsp.config("pyright", {
+--   cmd = { "pyright-langserver", "--stdio" },
+--   filetypes = { "python" },
+--   on_attach = on_attach,
+--   capabilities = capabilities,
+-- })
+
+vim.lsp.config("pylsp", {
+  cmd = { "pylsp" },
   filetypes = { "python" },
   on_attach = on_attach,
   capabilities = capabilities,
 })
 
-vim.lsp.enable({ "lua_ls", "clangd", "pyright" })
+vim.lsp.config("rust-analyzer", {
+  cmd = { "rust-analyzer" },
+  filetypes = { "rust" },
+  on_attach = on_attach,
+  capabilities = capabilities,
+})
+
+vim.lsp.enable({ "lua_ls", "clangd", "pylsp", "rust-analyzer", })
 
 -- AutoComplete
 
@@ -120,7 +160,9 @@ local cmp = require("cmp")
 
 cmp.setup({
   completion = {
-    autocomplete = { require('cmp.types').cmp.TriggerEvent.TextChanged },
+    autocomplete = {
+      require('cmp.types').cmp.TriggerEvent.TextChanged,
+      require('cmp.types').cmp.TriggerEvent.TextChangedI },
   },
 
   window = {
@@ -141,13 +183,13 @@ cmp.setup({
     ["<S-Tab>"] = cmp.mapping.select_prev_item(),
   }),
   formatting = {
-    format = function(entry, vim_item)
+    format = function(_, vim_item)
       vim_item.menu = nil
       return vim_item
     end,
   },
   sources = {
-    { name = "nvim_lsp" },
+    { name = "nvim_lsp", },
   },
 })
 
@@ -155,7 +197,7 @@ vim.diagnostic.config({
   virtual_text = false,
   signs = true,
   underline = true,
-  update_in_insert = false,
+  update_in_insert = true,
   severity_sort = true,
   float = {
     border = "rounded",
@@ -181,4 +223,3 @@ require("lualine").setup({
     section_separators = { right = "", left = "" },
   },
 })
-
